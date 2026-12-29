@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<title>Dual Codex</title>
+<rect x="3" y="3" width="122" height="122" rx="32" fill="#221f40"/>
+<path d="M70 34a30 30 0 1 0 0 44" fill="none" stroke="#a78aff" stroke-width="15" stroke-linecap="round"/>
+<path d="M104 50a30 30 0 1 0 0 44" fill="none" stroke="#66e4cd" stroke-width="15" stroke-linecap="round"/>
+</svg>

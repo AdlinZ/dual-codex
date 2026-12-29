@@ -1,5 +1,4 @@
 name: CI
-
 on:
   push:
     branches: [main]
@@ -10,46 +9,23 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Build and test
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
-      - name: Verify generated files are current
-        run: git diff --exit-code -- demo/index.html src/token-dashboard.css
-
-  windows-package:
-    name: Package and smoke test Windows app
+  windows:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run package:electron
-      - name: Launch packaged app and capture smoke screenshot
-        shell: pwsh
-        run: |
-          node .\scripts\capture-electron.mjs .\dist\windows-package-smoke.png .\dist\electron\dual-codex-day-win32-x64\dual-codex-day.exe --view=launcher-empty
-          $image = Get-Item -LiteralPath .\dist\windows-package-smoke.png
-          if ($image.Length -lt 50000) { throw 'Packaged Electron smoke screenshot is incomplete.' }
-
-  docker:
-    name: Build Docker image
-    needs: test
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - run: docker build --tag dual-codex-day:ci .
+      - run: npm test
+      - run: npm run test:desktop
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DualCodex-windows-x64
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error

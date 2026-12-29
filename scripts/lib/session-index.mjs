@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -812,7 +812,9 @@ export function getIndexDiagnostics(database, options = {}) {
       MIN(oldest_event) AS oldest_event,
       MAX(newest_event) AS newest_event
     FROM source_files`).get();
-  const canonicalCounts = database.prepare(`WITH ranked AS (
+  const canonicalCounts = options.indexResult && Number.isFinite(options.indexResult.eventCount) && Number.isFinite(options.indexResult.sessionCount)
+    ? { events: options.indexResult.eventCount, sessions: options.indexResult.sessionCount }
+    : database.prepare(`WITH ranked AS (
       SELECT usage_events.event_key, usage_events.session_id,
         ROW_NUMBER() OVER (
           PARTITION BY usage_events.event_key
@@ -875,44 +877,4 @@ export function getIndexDiagnostics(database, options = {}) {
       failedFiles: transientFailures
     }
   };
-}
-
-export function buildDashboard(database, options) {
-  const { templatePath, stylesheetPath, pricingPath, logoPath, dashboardPath, indexResult = {} } = options;
-  for (const required of [templatePath, stylesheetPath, pricingPath, logoPath]) {
-    if (!existsSync(required)) throw new Error(`Required dashboard source not found: ${required}`);
-  }
-  const events = readIndexedEvents(database);
-  const diagnostics = getIndexDiagnostics(database, { indexResult });
-  const generatedAt = formatLocalIso();
-  const payload = {
-    generatedAt,
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'local',
-    filesScanned: diagnostics.counts.files,
-    sessionsScanned: diagnostics.counts.sessions,
-    index: {
-      engine: 'sqlite',
-      changedFiles: Number(indexResult.changedFiles || 0),
-      unchangedFiles: Number(indexResult.unchangedFiles || 0),
-      removedFiles: Number(indexResult.removedFiles || 0)
-    },
-    diagnostics,
-    events
-  };
-  const pricing = JSON.parse(readFileSync(pricingPath, 'utf8'));
-  const template = readFileSync(templatePath, 'utf8');
-  const tokenPattern = /<script id="token-data">[\s\S]*?<\/script>/;
-  const pricingPattern = /<script id="pricing-data">[\s\S]*?<\/script>/;
-  if (!tokenPattern.test(template)) throw new Error('The token-data marker is missing from the dashboard template.');
-  if (!pricingPattern.test(template)) throw new Error('The pricing-data marker is missing from the dashboard template.');
-  const html = template
-    .replace(tokenPattern, `<script id="token-data">window.__TOKEN_DATA__ = ${safeScriptJson(payload)};</script>`)
-    .replace(pricingPattern, `<script id="pricing-data">window.__PRICING_DATA__ = ${safeScriptJson(pricing)};</script>`);
-  const outputDirectory = path.dirname(dashboardPath);
-  mkdirSync(outputDirectory, { recursive: true });
-  writeFileSync(dashboardPath, html, 'utf8');
-  copyFileSync(stylesheetPath, path.join(outputDirectory, 'token-dashboard.css'));
-  copyFileSync(logoPath, path.join(outputDirectory, 'codex-day-mark.svg'));
-  writeFileSync(path.join(outputDirectory, 'live-update.js'), `window.__CODEX_DAY_LIVE__ = ${JSON.stringify(generatedAt)};`, 'utf8');
-  return payload;
 }

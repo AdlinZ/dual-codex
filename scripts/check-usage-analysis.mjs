@@ -13,6 +13,9 @@ assert.equal(filterUsageEvents(events, { range: 'all', model: 'gpt-b' }).length,
 assert.equal(filterUsageEvents(events, { range: 'custom', customStart: '2026-08-20', customEnd: '2026-08-20' }).length, 1);
 
 const aggregate = aggregateUsage(today, () => ({ priced: true, total: 0.5, parts: { input: 0.2, cached: 0.1, output: 0.2 } }));
+const writeAggregate = aggregateUsage(today, () => ({ priced: true, total: 1, parts: { input: 0.2, cached: 0.1, cacheWrite: 0.5, output: 0.2 } }));
+assert.equal(writeAggregate.parts.cacheWrite, 1);
+assert.equal(Object.values(writeAggregate.parts).reduce((sum, value) => sum + value, 0), writeAggregate.cost);
 assert.deepEqual({ total: aggregate.total, calls: aggregate.calls, turns: aggregate.turns, tasks: aggregate.tasks }, { total: 350, calls: 2, turns: 2, tasks: 1 });
 assert.equal(aggregate.cacheRate, 140 / 300);
 assert.equal(aggregate.cost, 1);

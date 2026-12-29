@@ -1,17 +1,18 @@
 {
-  "version": "2026-08-25-openai-docs",
+  "version": "2026-09-07-openai-docs",
   "currency": "USD",
   "unitTokens": 1000000,
   "source": {
     "label": "OpenAI API pricing",
     "url": "https://developers.openai.com/api/docs/pricing",
-    "capturedAt": "2026-08-25",
+    "capturedAt": "2026-09-07",
     "officiallyVerified": true
   },
   "verification": {
     "reviewAfterDays": 45,
     "staleAfterDays": 120,
     "models": {
+      "gpt-6-astra": "2026-09-07",
       "gpt-5.6-sol": "2026-08-25",
       "gpt-5.6-terra": "2026-08-25",
       "gpt-5.6-luna": "2026-08-25",
@@ -28,16 +29,23 @@
     "fast": {
       "label": "Fast",
       "multiplier": 2,
-      "modelPrefixes": ["gpt-5.6"]
+      "modelPrefixes": ["gpt-5.6", "gpt-6-astra"]
     }
   },
   "longContext": {
     "thresholdInputTokens": 272000,
     "inputMultiplier": 2,
     "outputMultiplier": 1.5,
-    "modelPrefixes": ["gpt-5.6"]
+    "modelPrefixes": ["gpt-5.6", "gpt-6-astra"]
   },
   "models": {
+    "gpt-6-astra": {
+      "input": 10,
+      "cachedInput": 1,
+      "cacheWriteInput": 12.5,
+      "output": 50,
+      "contextWindow": 1050000
+    },
     "gpt-5.6-sol": {
       "input": 4,
       "cachedInput": 0.4,

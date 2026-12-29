@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'">
+<title>Dual Codex</title>
+<link rel="stylesheet" href="poster.css"><style>
+*{box-sizing:border-box}body{margin:0;padding:18px 20px;color:#f2f5ff;background:radial-gradient(ellipse 80% 42% at 50% 20%,#24223c,transparent),#10131a;font:13px "Segoe UI","Microsoft YaHei UI",sans-serif;min-height:100vh;color-scheme:dark}
+header,section,footer,article div,aside{display:flex;align-items:center;gap:8px}header{font-size:16px;font-weight:600}
+header>img{width:36px;height:36px;margin:-2px 1px -2px -2px}header{font-size:19px;letter-spacing:.02em}svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:17px;height:17px}
+small{font:600 19px "Segoe UI";color:#bca9f8;letter-spacing:.01em}
+button{font:inherit;border:none;color:inherit;background:none;cursor:pointer}button:focus-visible{outline:2px solid #c5b6ff}
+#today{margin-left:auto}header button{display:grid;place-items:center;background:#202635;color:#bec7dc;border-radius:10px;height:32px;width:32px}
+header button:hover{background:#343957}#today:disabled svg{animation:spin 1.5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.hero{text-align:center;padding:30px 0 29px;color:#b7bed3}
+h1{font:650 clamp(33px,11vw,50px)/1.25 "Segoe UI";letter-spacing:-1.4px;color:#fafaff;margin:4px 0 8px}
+#delta{font-size:12px;color:#b9a6ff}main{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:max(144px,calc(100vh - 441px));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#49415f transparent}
+article,.trend{background:#1b2231;border:1px solid #2a3347;border-radius:17px;padding:15px;min-width:0}
+article{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 14px;border-radius:14px}article div{display:block;min-width:0;font-size:14px}strong{display:block}strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+i{display:grid;place-items:center;border-radius:9px;background:#383057;color:#cbb9ff;width:34px;height:34px;flex:none;font:600 14px "Segoe UI","Microsoft YaHei UI"}
+article:nth-child(even) i{color:#76dfd0;background:#173e43}article span{display:block;color:#bac3d8;margin:3px 0 0;font-size:12px}
+article button{border-radius:9px;display:flex;justify-content:center;align-items:center;gap:6px;width:76px;background:#7050dc;padding:7px;font-weight:600}
+article button:hover{background:#8465ee}article button:disabled{opacity:.6}article button svg{width:14px}
+.trend{margin-top:13px;padding:15px 17px 13px}section{font-weight:600;font-size:14px}#summary{margin-left:auto;font-size:12px;font-weight:400;color:#b3bbd0}
+#bars{display:flex;gap:5px;margin-top:14px}#bars button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:89px;gap:7px;font-size:11px;color:#99a5bf;padding:0}
+b{width:52%;max-width:32px;background:#54458e;border-radius:5px 5px 2px 2px}#bars button:last-child{color:#bdaaff}#bars button:last-child b,#bars button:hover b,#bars button:focus b{background:#9875ff}
+footer{justify-content:center;color:#939eb6;font-size:12px;margin-top:15px}#notice:empty{display:none}#notice{margin-top:9px;text-align:center;color:#c8bbff}
+</style>
+<header><img src="dual.svg" alt="">Dual<small>Codex</small><button id="today" aria-label="刷新用量" title="刷新用量" disabled><svg viewBox="0 0 24 24"><path d="M20 10a8.2 8.2 0 1 0-1 7M20 4v6h-6"/></svg></button><button id="showPoster" aria-label="导出海报" title="导出海报"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg></button><button id="config" title="配置文件与 AI 配置说明" aria-label="配置文件与 AI 配置说明"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></svg></button></header>
+<div class="hero">今日用量 · Tokens<h1>…</h1><div id="delta">正在读取本地用量</div></div>
+<main aria-label="账号列表"></main><div id="notice" role="status"></div>
+<div class="trend"><section>近 7 天<span id="summary"></span></section><div id="bars"></div></div>
+<footer role="status"></footer>
+<template><article><i></i><div><strong></strong><span>统计中…</span></div><button>打开<svg viewBox="0 0 16 16"><path d="M3 13 13 3M4 3h9v9"/></svg></button></article></template>
+<dialog id="poster" aria-label="导出海报">
+<section>导出海报<button id="cancelPoster" aria-label="关闭">关闭</button></section>
+<section><select id="kind" aria-label="海报类型"><option value="">用量海报</option><option value="week">周报</option><option value="month">月报</option></select><select id="source" aria-label="账号"></select></section>
+<section><select id="range" aria-label="时间范围"><option value="today">今天</option><option value="week">本周</option><option value="30d">近 30 天</option><option value="90d">近 90 天</option><option value="all">全部记录</option><option value="custom">自定义日期</option></select>
+<div id="period" hidden><button id="prev">上一期</button><span id="offset"></span><button id="next">下一期</button></div></section>
+<div id="dates" hidden><input id="from" type="date" aria-label="起始日期">至<input id="to" type="date" aria-label="结束日期"></div>
+<details><summary>按模型或项目筛选</summary><div id="extra"><select id="model" aria-label="模型"></select><select id="project" aria-label="项目"></select></div></details>
+<div id="preview" title="点击放大或缩小"></div>
+<section><label><input type="checkbox" id="mask" checked>隐藏账号、项目名和任务编号</label><span id="saveError"></span><button id="savePoster" disabled>保存 PNG</button></section>
+</dialog>
+<script type="module" src="poster-ui.mjs"></script>
+<script src="ui.js"></script></html>

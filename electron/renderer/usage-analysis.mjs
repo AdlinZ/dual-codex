@@ -51,8 +51,9 @@ export function aggregateUsage(events, estimate = () => ({ priced: false, total:
     parts: estimates.reduce((parts, item) => ({
       input: parts.input + Number(item.parts?.input || 0),
       cached: parts.cached + Number(item.parts?.cached || 0),
+      cacheWrite: parts.cacheWrite + Number(item.parts?.cacheWrite || 0),
       output: parts.output + Number(item.parts?.output || 0)
-    }), { input: 0, cached: 0, output: 0 })
+    }), { input: 0, cached: 0, cacheWrite: 0, output: 0 })
   };
 }
 

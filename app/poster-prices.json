@@ -1,0 +1,9 @@
+{
+  "verified": "2026-12-29",
+  "sources": ["https://developers.openai.com/api/docs/pricing","https://developers.openai.com/api/docs/models/gpt-6.1-sol"],
+  "standardUSDPerMillion": {
+    "gpt-6.3-astra": {"input":8,"cachedInput":0.4,"cacheWriteInput":10,"output":40},
+    "gpt-6.2-sol": {"input":2,"cachedInput":0.1,"cacheWriteInput":2.5,"output":10},
+    "gpt-6.1-sol": {"input":2,"cachedInput":0.1,"cacheWriteInput":2.5,"output":10}
+  }
+}

@@ -1,21 +1,15 @@
-# Personal generated output
-dist/
-.codex-day/
-.env
-*.csv
-codex-day-*.png
-
-# Dependencies and build noise
 node_modules/
-npm-debug.log*
+dist/
+work/
+*.sqlite*
 *.log
-
-# Local editor and operating-system files
+*.jsonl
+.env*
+*.local.*
+profiles.json
+dual-codex.toml
+*.bin
 .vscode/
 .idea/
-.DS_Store
 Thumbs.db
-
-# Temporary review artifacts
-work/
-*.local.*
+.DS_Store

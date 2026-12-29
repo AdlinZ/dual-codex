@@ -1,20 +1,7 @@
-const dialog = document.querySelector('#image-dialog');
-const dialogImage = document.querySelector('#dialog-image');
-const dialogCaption = document.querySelector('#dialog-caption');
-const closeButton = document.querySelector('.dialog-close');
-
-for (const button of document.querySelectorAll('.screenshot-button')) {
-  button.addEventListener('click', () => {
-    const preview = button.querySelector('img');
-    dialogImage.src = button.dataset.image;
-    dialogImage.alt = preview.alt;
-    dialogCaption.textContent = button.dataset.caption;
-    dialog.showModal();
-  });
+const buttons=document.querySelectorAll('button[data-src]')
+const zoom=document.querySelector('#zoom')
+for(const button of buttons)button.onclick=()=>{
+  for(const item of buttons)item.setAttribute('aria-pressed',String(item===button))
+  zoom.href=zoom.firstElementChild.src=button.dataset.src
+  zoom.firstElementChild.alt=button.textContent+'预览'
 }
-
-closeButton.addEventListener('click', () => dialog.close());
-
-dialog.addEventListener('click', event => {
-  if (event.target === dialog) dialog.close();
-});

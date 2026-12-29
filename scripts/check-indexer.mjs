@@ -1,19 +1,15 @@
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { buildDashboard, getIndexDiagnostics, openIndex, readDailySummary, readIndexedEvents, refreshIndex } from './lib/session-index.mjs';
+import { getIndexDiagnostics, openIndex, readDailySummary, readIndexedEvents, refreshIndex } from './lib/session-index.mjs';
 
-const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
-const root = path.dirname(scriptDirectory);
 const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), 'codex-day-index-test-'));
 const codexRoot = path.join(temporaryRoot, '.codex');
 const sessionDirectory = path.join(codexRoot, 'sessions', '2026', '08', '24');
 const rootId = '11111111-1111-4111-8111-111111111111';
 const logPath = path.join(sessionDirectory, `rollout-2026-08-24T09-00-00-${rootId}.jsonl`);
 const databasePath = path.join(temporaryRoot, 'index.sqlite');
-const dashboardPath = path.join(temporaryRoot, 'dist', 'index.html');
 const migrationPath = path.join(temporaryRoot, 'legacy.sqlite');
 
 function assert(condition, message) {
@@ -79,21 +75,12 @@ try {
 
   const first = refreshIndex(database, codexRoot);
   assert(first.changedFiles === 1 && first.eventCount === 3, 'first index should filter one duplicate cumulative snapshot');
-  const payload = buildDashboard(database, {
-    templatePath: path.join(root, 'src', 'index.template.html'),
-    stylesheetPath: path.join(root, 'src', 'token-dashboard.css'),
-    pricingPath: path.join(root, 'config', 'pricing.json'),
-    logoPath: path.join(root, 'assets', 'codex-day-mark.svg'),
-    dashboardPath,
-    indexResult: first
-  });
-  assert(payload.index.engine === 'sqlite' && payload.events.length === 3, 'dashboard payload should come from SQLite');
+  const payload = {diagnostics:getIndexDiagnostics(database,{indexResult:first})};
   assert(payload.diagnostics.schemaVersion === 4 && payload.diagnostics.status === 'warning', 'dashboard should expose schema v4 diagnostics');
   const daily = readDailySummary(database, '2026-08-24');
   assert(daily.calls === 2 && daily.turns === 2 && daily.tasks === 1, 'daily summary must distinguish model calls, user turns, and tasks');
   assert(payload.diagnostics.counts.invalidJson === 1 && payload.diagnostics.counts.invalidTimestamp === 1, 'diagnostics should count invalid JSON and timestamps');
   assert(payload.diagnostics.counts.duplicateEvents === 1 && payload.diagnostics.counts.emptyUsage === 1, 'diagnostics should count duplicate and empty usage records');
-  assert(!readFileSync(dashboardPath, 'utf8').includes(rootId), 'generated dashboard must not expose raw session ids');
 
   const unchanged = refreshIndex(database, codexRoot);
   assert(unchanged.changedFiles === 0 && unchanged.unchangedFiles === 1, 'unchanged files should not be reparsed');

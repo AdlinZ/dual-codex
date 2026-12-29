@@ -39,8 +39,12 @@ function localDataRoot() {
   return process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share');
 }
 
+export function defaultApplicationDataRoot() {
+  return path.resolve(process.env.DUAL_CODEX_DAY_DATA_ROOT || path.join(localDataRoot(), 'dual-codex-day'));
+}
+
 export function defaultProfilesRoot() {
-  return path.resolve(process.env.CODEX_PROFILES_ROOT || path.join(localDataRoot(), 'dual-codex-day', 'profiles'));
+  return path.resolve(process.env.CODEX_PROFILES_ROOT || path.join(defaultApplicationDataRoot(), 'profiles'));
 }
 
 export const DEFAULT_PROFILE_ID = '00000000-0000-4000-8000-000000000000';
@@ -1144,6 +1148,12 @@ export function buildLaunchPlan(profile, target, options = {}) {
     };
   }
 
+  // Codex resolves its desktop data path before acquiring the instance lock.
+  // The Chromium switch alone is overwritten by its bootstrap code.
+  for (const variable of Object.keys(environment)) {
+    if (variable.toUpperCase() === 'CODEX_ELECTRON_USER_DATA_PATH') delete environment[variable];
+  }
+  if (runtimeSource === 'profile') environment.CODEX_ELECTRON_USER_DATA_PATH = profile.paths.desktopData;
   return {
     target,
     command: detected.executable,
