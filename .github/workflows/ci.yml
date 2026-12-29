@@ -20,7 +20,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run test:desktop
+      - name: Download Electron runtime
+        run: node -e "console.log(require('electron'))"
+      - name: Test desktop using synthetic profiles
+        shell: pwsh
+        run: |
+          $output = npm run test:desktop 2>&1
+          $result = $LASTEXITCODE
+          $output | Write-Output
+          if ($result -ne 0) {
+            $detail = ($output | Select-Object -Last 12) -join ' '
+            Write-Output "::error::Desktop test failed ($result) $detail"
+            exit $result
+          }
       - run: npm run dist:win
       - uses: actions/upload-artifact@v4
         with:

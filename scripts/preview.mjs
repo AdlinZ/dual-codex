@@ -12,6 +12,9 @@ mkdirSync(dest,{recursive:true})
 const root=path.join(tmp,'profiles')
 const home=path.join(tmp,'default')
 Object.assign(process.env,{CODEX_PROFILES_ROOT:root,CODEX_USAGE_ROOT:home,CODEX_HOME:home,CODEX_SQLITE_HOME:home,DUAL_CODEX_CACHE_DIR:path.join(tmp,'cache')})
+app.disableHardwareAcceleration()
+app.commandLine.appendSwitch('disable-renderer-backgrounding')
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows')
 app.commandLine.appendSwitch('force-device-scale-factor','2')
 const second=createProfile(root,'工作空间')
 for(const [index,dir] of [home,second.paths.codexHome].entries()){
@@ -37,6 +40,7 @@ for(const [index,dir] of [home,second.paths.codexHome].entries()){
 }
 const limit=setTimeout(()=>app.exit(2),45000)
 app.once('browser-window-created',(_,win)=>{
+  win.webContents.setBackgroundThrottling(false)
   win.setOpacity(0)
   win.webContents.once('did-finish-load',async()=>{
     const js=script=>win.webContents.executeJavaScript(script)
@@ -68,7 +72,7 @@ app.once('browser-window-created',(_,win)=>{
       console.log('Desktop preview passed',total)
       clearTimeout(limit)
       app.exit(0)
-    }catch(e){console.error(e);app.exit(1)}
+    }catch(e){console.error('::error::Desktop preview failed '+String(e).replaceAll(/[\r\n]+/g,' '));app.exit(1)}
   })
 })
 await import('../app/main.mjs')
