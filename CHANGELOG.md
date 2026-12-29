@@ -11,4 +11,4 @@ Dual Codex Day 更名为 Dual Codex。精简桌面版从 v0.3.0 开始编号，�
 - 更新模型价格映射，标记未计价的用量。
 - Windows x64 改用便携包，构建任务生成 ZIP 和 SHA-256。
 
-[本版迁移说明](docs/releases/v0.3.0.md) · [原版历史日志](https://github.com/AdlinZ/dual-codex-day/blob/v0.24.0/CHANGELOG.md)
+[本版迁移说明](docs/releases/v0.3.0.md) · [原版历史日志](https://github.com/AdlinZ/dual-codex/blob/v0.24.0/CHANGELOG.md)

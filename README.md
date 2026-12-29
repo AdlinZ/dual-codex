@@ -1,7 +1,7 @@
 <p align="center"><img src="app/dual.svg" width="80" alt="Dual Codex"></p>
 <h1 align="center">Dual Codex</h1>
 <p align="center">多个 Codex 账号，一个启动窗口。查看今日用量和七天趋势，随时导出一张海报。</p>
-<p align="center"><strong>v0.3.0</strong> · Windows x64 · MIT · <a href="https://adlinz.github.io/dual-codex-day/">产品主页</a> · <a href="docs/releases/v0.3.0.md">版本说明</a> · <a href="https://github.com/AdlinZ/dual-codex-day/actions/workflows/ci.yml">Windows 构建</a></p>
+<p align="center"><strong>v0.3.0</strong> · Windows x64 · MIT · <a href="https://adlinz.github.io/dual-codex/">产品主页</a> · <a href="docs/releases/v0.3.0.md">版本说明</a> · <a href="https://github.com/AdlinZ/dual-codex/releases/latest">下载正式版</a></p>
 
 <p align="center">
   <img src="site/home.png" width="315" alt="首页显示今日用量、两个账号和近七天趋势">
@@ -14,11 +14,11 @@
 
 先安装 Windows 版 Codex 桌面客户端。Dual Codex 是独立的第三方启动器，与 OpenAI 无隶属关系。
 
-1. 在 [Windows 构建](https://github.com/AdlinZ/dual-codex-day/actions/workflows/ci.yml) 里打开 main 分支成功的运行，登录 GitHub 后下载 **DualCodex-windows-x64**。也可以按下文自行构建。
-2. 解压下载的构建产物，再解压其中的 `DualCodex-v0.3.0-windows-x64.zip`。保留同目录下的 DLL 和 resources 文件夹。
+1. 下载 [Windows x64 便携包](https://github.com/AdlinZ/dual-codex/releases/download/v0.3.0/DualCodex-v0.3.0-windows-x64.zip)。[正式发布页](https://github.com/AdlinZ/dual-codex/releases/tag/v0.3.0) 提供 SHA-256 校验文件。
+2. 解压 `DualCodex-v0.3.0-windows-x64.zip`。保留同目录下的 DLL 和 resources 文件夹。
 3. 运行 `DualCodex.exe`，点击账号右侧的 **打开**。首次使用新账号时，在 Codex 窗口内完成登录。
 
-**从 Dual Codex Day 升级**　新版沿用旧账号目录，建议先备份并关闭旧启动器。新版重新编号为 v0.3.0，按版本号排序低于旧版 v0.24.0。旧版的安装程序、CLI、VS Code、托盘和 Docker 等说明见 [v0.24.0 归档](https://github.com/AdlinZ/dual-codex-day/tree/v0.24.0)。请选择对应版本，避免覆盖旧安装目录。
+**从 Dual Codex Day 升级**　新版沿用旧账号目录，建议先备份并关闭旧启动器。新版重新编号为 v0.3.0，按版本号排序低于旧版 v0.24.0。旧版的安装程序、CLI、VS Code、托盘和 Docker 等说明见 [v0.24.0 归档](https://github.com/AdlinZ/dual-codex/tree/v0.24.0)。请选择对应版本，避免覆盖旧安装目录。
 
 ## 添加账号
 
