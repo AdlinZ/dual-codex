@@ -46,7 +46,9 @@ app.once('browser-window-created',(_,win)=>{
     const js=script=>win.webContents.executeJavaScript(script)
     async function waitFor(script){
       for(let i=0;i<120;i++){if(await js(script))return;await pause(100)}
-      throw Error('Timed out waiting for '+script)
+      const status=await js("({rows:document.querySelectorAll('article').length,notice:document.querySelector('#notice')?.innerText,busy:document.querySelector('#today')?.disabled})")
+      const registered=JSON.parse(readFileSync(path.join(root,'profiles.json'),'utf8')).profiles.length
+      throw Error('Timed out waiting for '+script+' '+JSON.stringify({status,registered}))
     }
     async function capture(file){
       win.webContents.invalidate()

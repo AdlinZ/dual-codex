@@ -1,8 +1,8 @@
 import {Menu,clipboard} from 'electron'
 import {spawn} from 'node:child_process'
-import {watch,existsSync} from 'node:fs'
+import {watch,watchFile,unwatchFile,existsSync} from 'node:fs'
 import path from 'node:path'
-import {ensureFile,instructions,ordered,syncClients} from './clients.mjs'
+import {fileFor,ensureFile,instructions,ordered,syncClients} from './clients.mjs'
 
 export function settings(root,list){
   let order=new Map(), error='', watcher, timer
@@ -13,19 +13,36 @@ export function settings(root,list){
   }
   function start(win){
     sync()
-    try{
-      watcher=watch(root,(_,file)=>{
-        if(file && !['dual-codex.toml','profiles.json'].includes(file.toLowerCase()))return
-        clearTimeout(timer)
-        timer=setTimeout(()=>{
-          if(win.isDestroyed())return
-          sync()
+    const file=fileFor(root)
+    let last=''
+    const refresh=()=>{
+      clearTimeout(timer)
+      timer=setTimeout(()=>{
+        if(win.isDestroyed())return
+        sync()
+        let current
+        try{current=JSON.stringify([accounts().map(p=>[p.id,p.name]),error])}
+        catch{win.webContents.send('notice','账号清单暂时无法读取');return}
+        if(current!==last){
+          last=current
           win.webContents.send('clients-changed')
-        },450)
+        }
+      },300)
+    }
+    // A directory change can be lost on Windows when an editor replaces a file.
+    // The fallback only checks metadata for one small file, never the session tree.
+    watchFile(file,{interval:2000,persistent:false},refresh)
+    try{
+      watcher=watch(root,(_,name)=>{
+        if(!name||['dual-codex.toml','profiles.json'].includes(name.toLowerCase()))refresh()
       })
-      watcher.on('error',()=>{if(!win.isDestroyed())win.webContents.send('notice','配置监听已停止，请重新打开程序')})
-      win.once('closed',()=>{clearTimeout(timer);watcher.close()})
-    }catch{error='配置目录不可用，请检查写入权限'}
+      watcher.on('error',()=>watcher.close())
+    }catch{ /* watchFile continues monitoring the client list */ }
+    win.once('closed',()=>{
+      clearTimeout(timer)
+      watcher?.close()
+      unwatchFile(file,refresh)
+    })
   }
   function menu(win){
     const say=text=>{if(!win.isDestroyed())win.webContents.send('notice',text)}
